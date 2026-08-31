@@ -225,6 +225,44 @@ Saved in `screenshots/` with timestamped filenames:
 
 ---
 
+## Daily Scheduled Execution (GitHub Actions)
+
+The repository includes a GitHub Actions workflow that runs the Naukri update daily at 9:00 AM UTC.
+
+### Setup
+
+1. Go to your GitHub repository → **Settings** → **Secrets and variables** → **Actions**
+
+2. Add the following **Repository secrets**:
+
+| Secret Name | Description |
+|-------------|-------------|
+| `NAUKRI_USERNAME` | Your Naukri login email |
+| `NAUKRI_PASSWORD` | Your Naukri password |
+| `EMAIL_HOST` | SMTP server (e.g., `smtp.gmail.com`) |
+| `EMAIL_PORT` | SMTP port (e.g., `587`) |
+| `EMAIL_USERNAME` | Your Gmail address |
+| `EMAIL_PASSWORD` | Your Gmail App Password |
+| `EMAIL_FROM` | Sender email address |
+| `EMAIL_TO` | Recipient email address |
+
+3. Go to **Actions** tab → **Daily Naukri Profile Update** → Click **Enable workflow**
+
+### Manual Trigger
+
+You can also run the workflow manually:
+- Go to **Actions** → **Daily Naukri Profile Update** → **Run workflow**
+
+### Workflow Features
+
+- Runs daily at 9:00 AM UTC
+- Installs all dependencies automatically
+- Updates Naukri profile headline
+- Sends email notification with result
+- Uploads screenshots as artifacts (retained for 7 days)
+
+---
+
 ## Project Structure
 
 ```
