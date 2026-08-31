@@ -109,18 +109,46 @@ def run_profile_update():
                 # Wait for page to fully load
                 page.wait_for_load_state("networkidle", timeout=15000)
 
+                # Take screenshot to debug what page is shown
+                debug_path = Path(__file__).parent.parent.parent / "screenshots" / "auth_page.png"
+                debug_path.parent.mkdir(exist_ok=True)
+                page.screenshot(path=str(debug_path), full_page=True)
+
+                # Check for CAPTCHA or security challenge
+                captcha_indicators = page.locator(
+                    "[class*='captcha'], [class*='Captcha'], [id*='captcha'], "
+                    "[class*='challenge'], [class*='security'], [class*='verify'], "
+                    "iframe[src*='recaptcha'], iframe[src*='captcha']"
+                )
+                if captcha_indicators.count() > 0:
+                    return _build_failure(
+                        results,
+                        "MANUAL_INTERVENTION_REQUIRED: CAPTCHA or security challenge detected",
+                        browser,
+                        playwright,
+                    )
+
                 # Try multiple selector strategies for username field
-                username_field = page.locator("#usernameField, input[name='email'], input[type='email'], input[placeholder*='email' i], input[placeholder*='username' i]")
+                username_field = page.locator(
+                    "#usernameField, input[name='email'], input[type='email'], "
+                    "input[placeholder*='email' i], input[placeholder*='username' i], "
+                    "input[placeholder*='mobile' i], input[name='username']"
+                )
                 username_field.first.wait_for(state="visible", timeout=15000)
                 username_field.first.fill(username)
 
                 # Try multiple selector strategies for password field
-                password_field = page.locator("#passwordField, input[name='password'], input[type='password']")
+                password_field = page.locator(
+                    "#passwordField, input[name='password'], input[type='password']"
+                )
                 password_field.first.wait_for(state="visible", timeout=10000)
                 password_field.first.fill(password)
 
                 # Try multiple selector strategies for login button
-                login_button = page.locator("button.blue-btn[type='submit'], button:has-text('Login'), input[type='submit'], button[type='submit']")
+                login_button = page.locator(
+                    "button.blue-btn[type='submit'], button:has-text('Login'), "
+                    "input[type='submit'], button[type='submit']"
+                )
                 login_button.first.wait_for(state="visible", timeout=10000)
                 login_button.first.click()
 
@@ -128,10 +156,6 @@ def run_profile_update():
                 results["authentication"] = True
                 print("  AUTHENTICATION: PASS")
             except PlaywrightTimeout:
-                # Take screenshot for debugging
-                debug_path = Path(__file__).parent.parent.parent / "screenshots" / "auth_failure.png"
-                debug_path.parent.mkdir(exist_ok=True)
-                page.screenshot(path=str(debug_path), full_page=True)
                 return _build_failure(
                     results,
                     f"Authentication failed: login form not found. Screenshot saved to {debug_path}",
