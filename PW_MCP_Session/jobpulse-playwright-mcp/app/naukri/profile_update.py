@@ -106,25 +106,35 @@ def run_profile_update():
 
         if username and password:
             try:
-                username_field = page.locator("#usernameField")
-                username_field.wait_for(state="visible", timeout=10000)
-                username_field.fill(username)
+                # Wait for page to fully load
+                page.wait_for_load_state("networkidle", timeout=15000)
 
-                password_field = page.locator("#passwordField")
-                password_field.wait_for(state="visible", timeout=10000)
-                password_field.fill(password)
+                # Try multiple selector strategies for username field
+                username_field = page.locator("#usernameField, input[name='email'], input[type='email'], input[placeholder*='email' i], input[placeholder*='username' i]")
+                username_field.first.wait_for(state="visible", timeout=15000)
+                username_field.first.fill(username)
 
-                login_button = page.locator("button.blue-btn[type='submit']")
-                login_button.wait_for(state="visible", timeout=10000)
-                login_button.click()
+                # Try multiple selector strategies for password field
+                password_field = page.locator("#passwordField, input[name='password'], input[type='password']")
+                password_field.first.wait_for(state="visible", timeout=10000)
+                password_field.first.fill(password)
+
+                # Try multiple selector strategies for login button
+                login_button = page.locator("button.blue-btn[type='submit'], button:has-text('Login'), input[type='submit'], button[type='submit']")
+                login_button.first.wait_for(state="visible", timeout=10000)
+                login_button.first.click()
 
                 page.wait_for_url("**/mnjuser/**", timeout=15000)
                 results["authentication"] = True
                 print("  AUTHENTICATION: PASS")
             except PlaywrightTimeout:
+                # Take screenshot for debugging
+                debug_path = Path(__file__).parent.parent.parent / "screenshots" / "auth_failure.png"
+                debug_path.parent.mkdir(exist_ok=True)
+                page.screenshot(path=str(debug_path), full_page=True)
                 return _build_failure(
                     results,
-                    "Authentication failed: login form not found or timed out",
+                    f"Authentication failed: login form not found. Screenshot saved to {debug_path}",
                     browser,
                     playwright,
                 )
