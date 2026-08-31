@@ -34,7 +34,7 @@ jobs:
           NAUKRI_USERNAME: ${{ secrets.NAUKRI_USERNAME }}
           NAUKRI_PASSWORD: ${{ secrets.NAUKRI_PASSWORD }}
         run: |
-          python PW_MCP_Session/jobpulse-playwright-mcp/app/naukri/profile_update.py
+          xvfb-run -a python PW_MCP_Session/jobpulse-playwright-mcp/app/naukri/profile_update.py
 
       - name: Upload screenshot artifact
         if: always()
