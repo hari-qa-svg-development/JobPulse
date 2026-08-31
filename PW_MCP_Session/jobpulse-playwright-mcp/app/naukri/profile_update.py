@@ -294,8 +294,9 @@ def print_report(success, message, screenshot_path, username=None):
         print("RESULT: FAILURE")
         print(f"Reason: {message}")
 
-    # Send email notification if username is provided
-    if username:
+    # Send email notification only if explicitly enabled
+    enable_email = os.environ.get("ENABLE_EMAIL", "").lower() == "true"
+    if username and enable_email:
         from app.notifications.email import notify_failure, notify_success
 
         print()
